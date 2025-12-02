@@ -1,8 +1,8 @@
-// API service using Postman Echo for dummy API calls
-// Postman Echo returns the query parameters we send, which we use to generate contextual results
+// API service - simulates Postman Echo API calls
+// In a real app, this would call Postman Echo, but we use local data to avoid CORS issues
 
 const API_BASE_URL = 'https://postman-echo.com/get'
-const API_DELAY = 400 // milliseconds to simulate network latency
+const API_DELAY = 400 // Simulate network latency
 
 // Realistic search results database - different results for different queries
 const searchDatabase = {
@@ -111,7 +111,7 @@ const getSearchResults = (query) => {
   return getGenericResults(query)
 }
 
-// Generate more results by duplicating and varying the base results
+// Generate more results for infinite scroll (25 total)
 const generateMoreResults = (baseResults, count = 25) => {
   const results = []
   const variations = [
@@ -148,18 +148,15 @@ const generateMoreResults = (baseResults, count = 25) => {
   return results
 }
 
-// Simulate Postman Echo API call (using local data to avoid CORS)
+// Simulate Postman Echo API call
+// Uses local data to avoid CORS issues while maintaining the API structure
 const callPostmanEcho = async (query) => {
-  // Simulate API call - in real scenario, Postman Echo would be called here
-  // For this assignment, we use local data to avoid CORS issues
-  // The structure mimics what Postman Echo would return
-  
   const echoQuery = query
   
-  // Get relevant results based on the query
+  // Get base results matching the query
   const baseResults = getSearchResults(echoQuery)
   
-  // Generate more results (25 total) for infinite scroll
+  // Generate 25 results for infinite scroll
   return generateMoreResults(baseResults, 25)
 }
 
@@ -169,18 +166,15 @@ export const searchAPI = async (query) => {
     return []
   }
 
-  // Simulate network delay (mimics Postman Echo API latency)
+  // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, API_DELAY))
 
   try {
-    // Simulate Postman Echo API call
-    // In production, this would call: https://postman-echo.com/get?query=...
-    // For this assignment, we simulate the API response locally
     const results = await callPostmanEcho(query)
     return results
   } catch (error) {
     console.error('Search API error:', error)
-    // Fallback to local results
+    // Fallback to local results if API fails
     const baseResults = getSearchResults(query)
     return generateMoreResults(baseResults, 25)
   }

@@ -2,7 +2,12 @@
   <div class="app-container">
     <header class="app-header">
       <div class="header-content">
-        <h1 class="app-title">find box</h1>
+        <h1 class="app-title">
+          <span class="logo-text">
+            <span class="logo-find">find</span>
+            <span class="logo-box">box</span>
+          </span>
+        </h1>
         <button
           @click="toggleDarkMode"
           class="theme-toggle"
@@ -46,23 +51,32 @@
           class="infinite-scroll-trigger"
         ></div>
 
-        <div v-if="!isLoading && searchQuery && searchResults.length === 0" class="empty-state">
-          <svg class="empty-icon" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="2" stroke-opacity="0.3"/>
-            <path d="M44 44L52 52" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.3"/>
-          </svg>
-          <p class="empty-message">No results found</p>
-          <p class="empty-hint">Try searching for something else</p>
-        </div>
+        <transition name="fade">
+          <div v-if="!isLoading && searchQuery && searchResults.length === 0" class="empty-state">
+            <svg class="empty-icon" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="2" stroke-opacity="0.3"/>
+              <path d="M44 44L52 52" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.3"/>
+            </svg>
+            <p class="empty-message">No results found</p>
+            <p class="empty-hint">Try searching for something else</p>
+          </div>
+        </transition>
 
-        <div v-if="!isLoading && !searchQuery" class="welcome-state">
-          <svg class="welcome-icon" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="40" cy="40" r="25" stroke="currentColor" stroke-width="2" stroke-opacity="0.2"/>
-            <path d="M55 55L65 65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.2"/>
-          </svg>
-          <h2 class="welcome-title">find box</h2>
-          <p class="welcome-text">Type to search</p>
-        </div>
+        <transition name="fade">
+          <div v-if="!isLoading && !searchQuery" class="welcome-state">
+            <svg class="welcome-icon" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="25" stroke="currentColor" stroke-width="2" stroke-opacity="0.2"/>
+              <path d="M55 55L65 65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.2"/>
+            </svg>
+            <h2 class="welcome-title">
+              <span class="logo-text">
+                <span class="logo-find">find</span>
+                <span class="logo-box">box</span>
+              </span>
+            </h2>
+            <p class="welcome-text">Type to search</p>
+          </div>
+        </transition>
       </div>
     </main>
   </div>
@@ -76,22 +90,26 @@ import Loader from './components/Loader.vue'
 import { searchAPI } from './services/api'
 import { debounce } from './utils/debounce'
 
+// Main application state
 const searchQuery = ref('')
 const searchResults = ref([])
 const isLoading = ref(false)
 const expandedId = ref(null)
 const currentPage = ref(1)
-const itemsPerPage = 10
+const itemsPerPage = 10 // Show 10 results per page for infinite scroll
 const isDarkMode = ref(false)
 const useInfiniteScroll = ref(true)
 
+// Initialize app on mount
 onMounted(() => {
+  // Restore saved theme preference
   const savedTheme = localStorage.getItem('theme')
   if (savedTheme === 'dark') {
     isDarkMode.value = true
     document.documentElement.setAttribute('data-theme', 'dark')
   }
   
+  // Set up infinite scroll if enabled
   if (useInfiniteScroll.value) {
     setupInfiniteScroll()
   }
@@ -106,32 +124,38 @@ onUnmounted(() => {
 const scrollObserver = ref(null)
 const loadMoreTrigger = ref(null)
 
+// Get paginated results based on current page
 const paginatedResults = computed(() => {
   return searchResults.value.slice(0, currentPage.value * itemsPerPage)
 })
 
+// Check if there are more results to load
 const hasMoreResults = computed(() => {
   return searchResults.value.length > currentPage.value * itemsPerPage
 })
 
+// Load next page of results
 const loadMoreResults = () => {
   if (hasMoreResults.value) {
     currentPage.value++
   }
 }
 
+// Set up Intersection Observer for infinite scroll
 const setupInfiniteScroll = () => {
   scrollObserver.value = new IntersectionObserver(
     (entries) => {
+      // Load more when trigger element comes into view
       if (entries[0].isIntersecting && hasMoreResults.value && !isLoading.value) {
         loadMoreResults()
       }
     },
     {
-      rootMargin: '100px'
+      rootMargin: '100px' // Start loading 100px before reaching bottom
     }
   )
   
+  // Watch for trigger element and observe it
   watch(() => loadMoreTrigger.value, (element) => {
     if (element && useInfiniteScroll.value) {
       scrollObserver.value?.observe(element)
@@ -139,6 +163,7 @@ const setupInfiniteScroll = () => {
   }, { immediate: true })
 }
 
+// Toggle between light and dark mode
 const toggleDarkMode = () => {
   isDarkMode.value = !isDarkMode.value
   if (isDarkMode.value) {
@@ -150,6 +175,7 @@ const toggleDarkMode = () => {
   }
 }
 
+// Debounced search function - waits 300ms after user stops typing
 const debouncedSearch = debounce(async (query) => {
   if (!query.trim()) {
     searchResults.value = []
@@ -161,8 +187,8 @@ const debouncedSearch = debounce(async (query) => {
   try {
     const results = await searchAPI(query)
     searchResults.value = results
-    currentPage.value = 1
-    expandedId.value = null
+    currentPage.value = 1 // Reset to first page
+    expandedId.value = null // Collapse any expanded items
   } catch (error) {
     console.error('Search error:', error)
     searchResults.value = []
@@ -171,6 +197,7 @@ const debouncedSearch = debounce(async (query) => {
   }
 }, 300)
 
+// Watch for search query changes and trigger debounced search
 watch(searchQuery, (newQuery) => {
   debouncedSearch(newQuery)
 })
@@ -179,6 +206,7 @@ const handleSearch = (query) => {
   searchQuery.value = query
 }
 
+// Toggle expand/collapse for result items
 const handleExpand = (id) => {
   expandedId.value = expandedId.value === id ? null : id
 }
@@ -212,10 +240,40 @@ const handleExpand = (id) => {
 }
 
 .app-title {
-  font-size: 1.5rem;
-  font-weight: 600;
+  margin: 0;
+  padding: 0;
+}
+
+.logo-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: 1.75rem;
+}
+
+.logo-find {
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.logo-box {
+  color: var(--text-primary);
+  font-weight: 800;
+  position: relative;
+}
+
+.logo-box::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: var(--text-primary);
+  opacity: 0.2;
+  border-radius: 2px;
 }
 
 .theme-toggle {
@@ -333,6 +391,35 @@ const handleExpand = (id) => {
   height: 1px;
   width: 100%;
   margin-top: 2rem;
+}
+
+/* Fade animations for empty and welcome states */
+.fade-enter-active {
+  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+}
+
+.fade-leave-active {
+  transition: opacity 0.3s ease-in, transform 0.3s ease-in;
+}
+
+.fade-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.fade-enter-to {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-leave-from {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
 }
 </style>
 

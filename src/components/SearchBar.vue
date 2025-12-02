@@ -50,24 +50,29 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'search'])
 
+// Local state for input
 const localQuery = ref(props.modelValue)
 const isFocused = ref(false)
 const inputRef = ref(null)
 
+// Sync with parent v-model
 watch(() => props.modelValue, (newValue) => {
   localQuery.value = newValue
 })
 
+// Handle input changes
 const handleInput = () => {
   emit('update:modelValue', localQuery.value)
   emit('search', localQuery.value)
 }
 
+// Handle Enter key press
 const handleEnter = () => {
   emit('search', localQuery.value)
   inputRef.value?.blur()
 }
 
+// Clear search input
 const clearSearch = () => {
   localQuery.value = ''
   emit('update:modelValue', '')

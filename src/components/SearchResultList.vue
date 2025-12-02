@@ -2,11 +2,12 @@
   <div class="result-list-container">
     <transition-group name="list" tag="div" class="result-list">
       <SearchResultItem
-        v-for="result in results"
+        v-for="(result, index) in results"
         :key="result.id"
         :result="result"
         :is-expanded="expandedId === result.id"
         @expand="handleExpand"
+        :style="{ '--index': index }"
       />
     </transition-group>
 
@@ -48,10 +49,12 @@ const props = defineProps({
 
 const emit = defineEmits(['expand', 'load-more'])
 
+// Handle result item expand/collapse
 const handleExpand = (id) => {
   emit('expand', id)
 }
 
+// Handle load more button click
 const loadMore = () => {
   emit('load-more')
 }
@@ -67,20 +70,21 @@ const loadMore = () => {
   flex-direction: column;
 }
 
-/* List animation */
+/* List animation with staggered fade-in */
 .list-enter-active {
-  transition: all var(--transition-base);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: calc(var(--index) * 0.05s);
 }
 
 .list-leave-active {
-  transition: all var(--transition-base);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: absolute;
   width: 100%;
 }
 
 .list-enter-from {
   opacity: 0;
-  transform: translateY(20px) scale(0.95);
+  transform: translateY(15px) scale(0.96);
 }
 
 .list-enter-to {
@@ -95,11 +99,11 @@ const loadMore = () => {
 
 .list-leave-to {
   opacity: 0;
-  transform: translateY(-20px) scale(0.95);
+  transform: translateY(-15px) scale(0.96);
 }
 
 .list-move {
-  transition: transform var(--transition-base);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .load-more-button {

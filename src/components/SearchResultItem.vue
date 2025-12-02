@@ -30,63 +30,61 @@
       
       <p class="result-snippet">{{ result.snippet }}</p>
       
-      <transition name="expand">
-        <div v-if="isExpanded" class="result-details">
-          <div class="divider"></div>
-          
-          <div class="detail-section">
-            <div class="section-header">
-              <svg class="section-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M2 4H14M2 8H14M2 12H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-              <h4 class="detail-label">Description</h4>
-            </div>
-            <p class="detail-text">{{ result.fullDescription || result.snippet }}</p>
+      <div v-if="isExpanded" class="result-details">
+        <div class="divider"></div>
+        
+        <div class="detail-section">
+          <div class="section-header">
+            <svg class="section-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 4H14M2 8H14M2 12H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h4 class="detail-label">Description</h4>
           </div>
-          
-          <div class="divider"></div>
-          
-          <div class="detail-section">
-            <div class="section-header">
-              <svg class="section-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="2" y="3" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/>
-                <path d="M5 7H11M5 10H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-              <h4 class="detail-label">Details</h4>
+          <p class="detail-text">{{ result.fullDescription || result.snippet }}</p>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="detail-section">
+          <div class="section-header">
+            <svg class="section-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="3" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M5 7H11M5 10H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h4 class="detail-label">Details</h4>
+          </div>
+          <div class="metadata-grid">
+            <div class="metadata-item">
+              <div class="metadata-header">
+                <svg class="metadata-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span class="metadata-key">Category</span>
+              </div>
+              <span class="metadata-value">{{ result.category || 'General' }}</span>
             </div>
-            <div class="metadata-grid">
-              <div class="metadata-item">
-                <div class="metadata-header">
-                  <svg class="metadata-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                  </svg>
-                  <span class="metadata-key">Category</span>
-                </div>
-                <span class="metadata-value">{{ result.category || 'General' }}</span>
+            <div class="metadata-item">
+              <div class="metadata-header">
+                <svg class="metadata-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M7 2L9 6L13 7L9 8L7 12L5 8L1 7L5 6L7 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="metadata-key">Relevance</span>
               </div>
-              <div class="metadata-item">
-                <div class="metadata-header">
-                  <svg class="metadata-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M7 2L9 6L13 7L9 8L7 12L5 8L1 7L5 6L7 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span class="metadata-key">Relevance</span>
-                </div>
-                <span class="metadata-value">{{ result.relevance || 'High' }}</span>
+              <span class="metadata-value">{{ result.relevance || 'High' }}</span>
+            </div>
+            <div class="metadata-item">
+              <div class="metadata-header">
+                <svg class="metadata-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M7 4V7L9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span class="metadata-key">Source</span>
               </div>
-              <div class="metadata-item">
-                <div class="metadata-header">
-                  <svg class="metadata-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M7 4V7L9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                  </svg>
-                  <span class="metadata-key">Source</span>
-                </div>
-                <span class="metadata-value">{{ result.source || 'Search API' }}</span>
-              </div>
+              <span class="metadata-value">{{ result.source || 'Search API' }}</span>
             </div>
           </div>
         </div>
-      </transition>
+      </div>
     </div>
     <div class="expand-indicator">
       <svg class="indicator-icon" :class="{ 'is-expanded': isExpanded }" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -97,6 +95,7 @@
 </template>
 
 <script setup>
+// Component props
 const props = defineProps({
   result: {
     type: Object,
@@ -110,6 +109,7 @@ const props = defineProps({
 
 const emit = defineEmits(['expand'])
 
+// Toggle expand/collapse state
 const toggleExpand = () => {
   emit('expand', props.result.id)
 }
@@ -123,10 +123,10 @@ const toggleExpand = () => {
   padding: 20px;
   margin-bottom: 12px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
   box-shadow: var(--shadow-sm);
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .result-item:hover {
@@ -146,13 +146,14 @@ const toggleExpand = () => {
 
 .result-content {
   flex: 1;
+  overflow: visible;
+  min-width: 0;
 }
 
 .result-header {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
@@ -162,14 +163,14 @@ const toggleExpand = () => {
   color: var(--text-primary);
   line-height: 1.5;
   letter-spacing: -0.01em;
-  flex: 1;
   margin: 0;
+  padding-right: 40px;
 }
 
 .result-badges {
   display: flex;
   gap: 6px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .badge {
@@ -227,6 +228,8 @@ const toggleExpand = () => {
 .result-details {
   margin-top: 20px;
   padding-top: 20px;
+  display: block;
+  width: 100%;
 }
 
 .divider {
@@ -349,45 +352,10 @@ const toggleExpand = () => {
   color: var(--text-primary);
 }
 
-/* Expand animation */
-.expand-enter-active,
-.expand-leave-active {
-  transition: all var(--transition-base);
-  overflow: hidden;
-}
-
-.expand-enter-from {
-  opacity: 0;
-  max-height: 0;
-  transform: translateY(-10px);
-}
-
-.expand-enter-to {
-  opacity: 1;
-  max-height: 1000px;
-  transform: translateY(0);
-}
-
-.expand-leave-from {
-  opacity: 1;
-  max-height: 1000px;
-  transform: translateY(0);
-}
-
-.expand-leave-to {
-  opacity: 0;
-  max-height: 0;
-  transform: translateY(-10px);
-}
 
 @media (max-width: 640px) {
   .result-item {
     padding: 1rem;
-  }
-
-  .result-header {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .result-title {
@@ -396,7 +364,7 @@ const toggleExpand = () => {
   }
 
   .result-badges {
-    margin-top: 8px;
+    margin-top: 0;
   }
 
   .result-snippet {
