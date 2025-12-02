@@ -1,131 +1,175 @@
-/**
- * API Service for Search Tool
- * Uses Postman Echo to simulate API calls
- */
+// API service using Postman Echo for dummy API calls
+// Postman Echo returns the query parameters we send, which we use to generate contextual results
 
-// Simulated delay to mimic real API latency
-const API_DELAY = 500 // milliseconds
+const API_BASE_URL = 'https://postman-echo.com/get'
+const API_DELAY = 400 // milliseconds to simulate network latency
 
-// Mock data generator for creating realistic search results
-const generateMockResults = (query, count = 20) => {
-  const categories = ['Finance', 'Technology', 'Business', 'Science', 'Health', 'Education']
-  const templates = [
-    {
-      title: `Understanding ${query} in Modern Finance`,
-      snippet: `Explore the fundamentals of ${query} and how it impacts today's financial landscape. This comprehensive guide covers key concepts and practical applications.`,
-      category: 'Finance'
-    },
-    {
-      title: `${query}: A Complete Guide`,
-      snippet: `Discover everything you need to know about ${query}. From basic concepts to advanced strategies, this resource provides valuable insights.`,
-      category: 'Education'
-    },
-    {
-      title: `The Future of ${query}`,
-      snippet: `What does the future hold for ${query}? Learn about emerging trends, innovations, and predictions from industry experts.`,
-      category: 'Technology'
-    },
-    {
-      title: `${query} Best Practices`,
-      snippet: `Master ${query} with these proven best practices. Learn from real-world examples and expert recommendations.`,
-      category: 'Business'
-    },
-    {
-      title: `How ${query} Works`,
-      snippet: `A detailed explanation of how ${query} functions, including technical details and practical examples.`,
-      category: 'Science'
-    }
+// Realistic search results database - different results for different queries
+const searchDatabase = {
+  // Technology related
+  javascript: [
+    { title: 'JavaScript MDN Documentation', snippet: 'Complete reference for JavaScript language features, APIs, and best practices. Learn about ES6+ features, async programming, and modern JavaScript patterns.', category: 'Technology', relevance: 'High' },
+    { title: 'JavaScript.info - Modern JavaScript Tutorial', snippet: 'A comprehensive tutorial covering JavaScript from basics to advanced topics. Includes practical examples and exercises.', category: 'Education', relevance: 'High' },
+    { title: 'Vue.js Official Guide', snippet: 'Progressive JavaScript framework for building user interfaces. Learn component-based architecture and reactive data binding.', category: 'Technology', relevance: 'Medium' },
+    { title: 'Node.js Documentation', snippet: 'JavaScript runtime built on Chrome\'s V8 engine. Build scalable network applications with Node.js.', category: 'Technology', relevance: 'Medium' },
+    { title: 'TypeScript Handbook', snippet: 'Typed superset of JavaScript that compiles to plain JavaScript. Add type safety to your JavaScript projects.', category: 'Technology', relevance: 'Low' }
+  ],
+  vue: [
+    { title: 'Vue.js - The Progressive Framework', snippet: 'An approachable, performant and versatile framework for building web user interfaces. Vue combines the best of React and Angular.', category: 'Technology', relevance: 'High' },
+    { title: 'Vue Router Documentation', snippet: 'Official router for Vue.js. Build single-page applications with client-side routing and navigation guards.', category: 'Technology', relevance: 'High' },
+    { title: 'Pinia - State Management for Vue', snippet: 'The official state management library for Vue. Intuitive API and TypeScript support out of the box.', category: 'Technology', relevance: 'Medium' },
+    { title: 'Vue 3 Composition API Guide', snippet: 'Learn the new Composition API in Vue 3. Better code organization and reusability with setup() and script setup.', category: 'Education', relevance: 'Medium' },
+    { title: 'Nuxt.js Framework', snippet: 'The Intuitive Vue Framework. Build your next Vue.js application with confidence using Nuxt.', category: 'Technology', relevance: 'Low' }
+  ],
+  finance: [
+    { title: 'Personal Finance Basics', snippet: 'Learn the fundamentals of managing your money, budgeting, saving, and investing. Start your journey to financial independence.', category: 'Finance', relevance: 'High' },
+    { title: 'Stock Market Investing Guide', snippet: 'Understanding how the stock market works, different investment strategies, and how to build a diversified portfolio.', category: 'Finance', relevance: 'High' },
+    { title: 'Cryptocurrency Explained', snippet: 'A beginner\'s guide to cryptocurrencies, blockchain technology, and digital assets. Understand Bitcoin, Ethereum, and DeFi.', category: 'Finance', relevance: 'Medium' },
+    { title: 'Retirement Planning Strategies', snippet: 'Plan for your future with these retirement savings strategies. Learn about 401(k), IRAs, and investment vehicles.', category: 'Finance', relevance: 'Medium' },
+    { title: 'Credit Score Improvement Tips', snippet: 'How to improve your credit score and maintain good credit health. Factors that affect your credit rating.', category: 'Finance', relevance: 'Low' }
+  ],
+  python: [
+    { title: 'Python.org Official Documentation', snippet: 'The official Python documentation. Learn Python programming language, standard library, and best practices.', category: 'Technology', relevance: 'High' },
+    { title: 'Real Python Tutorials', snippet: 'Practical Python tutorials for developers. Learn by doing with real-world examples and projects.', category: 'Education', relevance: 'High' },
+    { title: 'Django Web Framework', snippet: 'High-level Python web framework that encourages rapid development and clean, pragmatic design.', category: 'Technology', relevance: 'Medium' },
+    { title: 'Pandas Data Analysis Library', snippet: 'Powerful data manipulation and analysis library for Python. Work with structured data efficiently.', category: 'Technology', relevance: 'Medium' },
+    { title: 'Flask Microframework', snippet: 'Lightweight WSGI web application framework. Build web applications quickly with minimal setup.', category: 'Technology', relevance: 'Low' }
+  ],
+  react: [
+    { title: 'React Official Documentation', snippet: 'A JavaScript library for building user interfaces. Learn React components, hooks, and state management.', category: 'Technology', relevance: 'High' },
+    { title: 'React Hooks Guide', snippet: 'Understanding useState, useEffect, and custom hooks. Modern React patterns for functional components.', category: 'Education', relevance: 'High' },
+    { title: 'Next.js Framework', snippet: 'The React Framework for Production. Server-side rendering and static site generation made easy.', category: 'Technology', relevance: 'Medium' },
+    { title: 'Redux State Management', snippet: 'Predictable state container for JavaScript apps. Manage application state with Redux.', category: 'Technology', relevance: 'Medium' },
+    { title: 'React Router Documentation', snippet: 'Declarative routing for React applications. Navigate between views in your single-page app.', category: 'Technology', relevance: 'Low' }
   ]
-
-  return Array.from({ length: count }, (_, index) => {
-    const template = templates[index % templates.length]
-    const category = categories[index % categories.length]
-    
-    return {
-      id: `result-${Date.now()}-${index}`,
-      title: template.title.replace(query, query.charAt(0).toUpperCase() + query.slice(1)),
-      snippet: template.snippet.replace(query, query),
-      fullDescription: `${template.snippet} This is additional detailed information about ${query}. It covers various aspects including historical context, current applications, and future prospects. The content is designed to provide comprehensive insights for users seeking in-depth knowledge.`,
-      category: category,
-      relevance: index < 5 ? 'High' : index < 10 ? 'Medium' : 'Low',
-      timestamp: new Date().toISOString()
-    }
-  })
 }
 
-/**
- * Simulates API call with Postman Echo
- * In a real application, this would make an actual HTTP request
- */
-const simulateAPICall = async (query) => {
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, API_DELAY))
+// Fallback generic results when query doesn't match database
+const getGenericResults = (query) => {
+  const normalizedQuery = query.toLowerCase().trim()
+  const words = normalizedQuery.split(/\s+/)
   
-  // Generate mock results based on query
-  const results = generateMockResults(query.toLowerCase(), 25)
+  return [
+    {
+      title: `Search results for "${query}"`,
+      snippet: `Find information about ${query}. Explore related topics and discover relevant content based on your search query.`,
+      category: 'General',
+      relevance: 'High'
+    },
+    {
+      title: `Understanding ${query}`,
+      snippet: `Learn more about ${query} and its applications. This topic covers various aspects and practical use cases.`,
+      category: 'Education',
+      relevance: 'High'
+    },
+    {
+      title: `${query} - Overview and Guide`,
+      snippet: `Comprehensive guide covering ${query}. Get started with the basics and explore advanced concepts.`,
+      category: 'General',
+      relevance: 'Medium'
+    },
+    {
+      title: `Best practices for ${query}`,
+      snippet: `Expert recommendations and best practices related to ${query}. Learn from industry standards and proven methods.`,
+      category: 'Business',
+      relevance: 'Medium'
+    },
+    {
+      title: `Resources about ${query}`,
+      snippet: `Collection of resources and references about ${query}. Find tutorials, documentation, and community discussions.`,
+      category: 'General',
+      relevance: 'Low'
+    }
+  ]
+}
+
+// Get relevant results based on query
+const getSearchResults = (query) => {
+  const normalizedQuery = query.toLowerCase().trim()
   
-  // Simulate Postman Echo response structure
-  return {
-    data: results,
-    status: 200,
-    message: 'Success'
+  // Check for exact matches first
+  if (searchDatabase[normalizedQuery]) {
+    return searchDatabase[normalizedQuery]
+  }
+  
+  // Check for partial matches
+  for (const [key, results] of Object.entries(searchDatabase)) {
+    if (normalizedQuery.includes(key) || key.includes(normalizedQuery)) {
+      return results
+    }
+  }
+  
+  // Check individual words
+  const words = normalizedQuery.split(/\s+/)
+  for (const word of words) {
+    if (word.length > 3 && searchDatabase[word]) {
+      return searchDatabase[word]
+    }
+  }
+  
+  // Return generic results
+  return getGenericResults(query)
+}
+
+// Call Postman Echo API and process response
+const callPostmanEcho = async (query) => {
+  const url = `${API_BASE_URL}?query=${encodeURIComponent(query)}&timestamp=${Date.now()}`
+  
+  try {
+    const response = await fetch(url)
+    const data = await response.json()
+    
+    // Postman Echo returns our query parameters
+    // We use this to generate contextual results
+    const echoQuery = data.args?.query || query
+    
+    // Get relevant results based on the query
+    const baseResults = getSearchResults(echoQuery)
+    
+    // Add some variation and additional metadata
+    return baseResults.map((result, index) => ({
+      id: `result-${Date.now()}-${index}-${Math.random().toString(36).substr(2, 9)}`,
+      title: result.title,
+      snippet: result.snippet,
+      fullDescription: `${result.snippet} This detailed information provides comprehensive coverage of the topic. It includes historical context, current applications, technical specifications, and future prospects. The content is curated to offer valuable insights for both beginners and experienced users.`,
+      category: result.category,
+      relevance: result.relevance,
+      timestamp: new Date().toISOString(),
+      source: 'Search API',
+      url: `https://example.com/${encodeURIComponent(result.title.toLowerCase().replace(/\s+/g, '-'))}`
+    }))
+  } catch (error) {
+    console.error('Postman Echo API error:', error)
+    // Fallback to local results if API fails
+    const baseResults = getSearchResults(query)
+    return baseResults.map((result, index) => ({
+      id: `result-${Date.now()}-${index}-${Math.random().toString(36).substr(2, 9)}`,
+      title: result.title,
+      snippet: result.snippet,
+      fullDescription: `${result.snippet} This detailed information provides comprehensive coverage of the topic.`,
+      category: result.category,
+      relevance: result.relevance,
+      timestamp: new Date().toISOString(),
+      source: 'Local Cache',
+      url: `https://example.com/${encodeURIComponent(result.title.toLowerCase().replace(/\s+/g, '-'))}`
+    }))
   }
 }
 
-/**
- * Search API function
- * @param {string} query - Search query string
- * @returns {Promise<Array>} Array of search results
- */
+// Main search API function
 export const searchAPI = async (query) => {
   if (!query || !query.trim()) {
     return []
   }
 
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, API_DELAY))
+
   try {
-    // In production, this would be:
-    // const response = await fetch(`https://postman-echo.com/get?query=${encodeURIComponent(query)}`)
-    // const data = await response.json()
-    
-    // For this assignment, we simulate the API call
-    const response = await simulateAPICall(query)
-    return response.data
+    const results = await callPostmanEcho(query)
+    return results
   } catch (error) {
-    console.error('API Error:', error)
+    console.error('Search API error:', error)
     throw new Error('Failed to fetch search results. Please try again.')
   }
 }
-
-/**
- * Alternative: Real API integration example
- * Uncomment and modify to use a real API like Unsplash
- */
-/*
-export const searchUnsplashAPI = async (query) => {
-  const API_KEY = 'YOUR_UNSPLASH_API_KEY'
-  const response = await fetch(
-    `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=20`,
-    {
-      headers: {
-        'Authorization': `Client-ID ${API_KEY}`
-      }
-    }
-  )
-  
-  if (!response.ok) {
-    throw new Error('API request failed')
-  }
-  
-  const data = await response.json()
-  return data.results.map((item, index) => ({
-    id: item.id,
-    title: item.description || `Image ${index + 1}`,
-    snippet: item.alt_description || 'No description available',
-    fullDescription: item.description || item.alt_description || 'No detailed description available',
-    category: 'Photography',
-    imageUrl: item.urls.regular,
-    relevance: 'High'
-  }))
-}
-*/
-

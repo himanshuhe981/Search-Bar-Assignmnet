@@ -1,7 +1,7 @@
 {
-  "name": "saras-finance-search-tool",
+  "name": "vue-search-app",
   "version": "1.0.0",
-  "description": "Vue.js Search Tool UI - Saras Finance Assignment",
+  "description": "Search tool built with Vue.js",
   "type": "module",
   "scripts": {
     "dev": "vite",

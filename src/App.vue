@@ -2,13 +2,21 @@
   <div class="app-container">
     <header class="app-header">
       <div class="header-content">
-        <h1 class="app-title">Saras Finance Search</h1>
+        <h1 class="app-title">Search</h1>
         <button
           @click="toggleDarkMode"
           class="theme-toggle"
           :aria-label="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+          type="button"
         >
-          <span class="theme-icon">{{ isDarkMode ? '☀️' : '🌙' }}</span>
+          <svg v-if="!isDarkMode" class="theme-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.293 13.293C16.3785 14.2075 15.2208 14.7759 14 15C14.005 14.837 14.005 13.673 14 12.51C15.205 11.305 15.205 9.695 14 8.49C14.005 7.327 14.005 6.163 14 5C15.2208 5.22412 16.3785 5.79253 17.293 6.707C18.2075 7.62147 18.7759 8.77918 19 10C18.7759 11.2208 18.2075 12.3785 17.293 13.293Z" fill="currentColor"/>
+            <path d="M7 9C7 10.6569 8.34315 12 10 12C11.6569 12 13 10.6569 13 9C13 7.34315 11.6569 6 10 6C8.34315 6 7 7.34315 7 9Z" fill="currentColor"/>
+            <path d="M10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2ZM10 16C6.68629 16 4 13.3137 4 10C4 6.68629 6.68629 4 10 4C13.3137 4 16 6.68629 16 10C16 13.3137 13.3137 16 10 16Z" fill="currentColor"/>
+          </svg>
+          <svg v-else class="theme-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 3V1M10 19V17M17 10H19M1 10H3M15.657 15.657L16.828 16.828M3.172 3.172L4.343 4.343M15.657 4.343L16.828 3.172M3.172 16.828L4.343 15.657M14 10C14 12.2091 12.2091 14 10 14C7.79086 14 6 12.2091 6 10C6 7.79086 7.79086 6 10 6C12.2091 6 14 7.79086 14 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </button>
       </div>
     </header>
@@ -41,14 +49,21 @@
         ></div>
 
         <div v-if="!isLoading && searchQuery && searchResults.length === 0" class="empty-state">
-          <p class="empty-message">No results found for "{{ searchQuery }}"</p>
-          <p class="empty-hint">Try a different search term</p>
+          <svg class="empty-icon" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="2" stroke-opacity="0.3"/>
+            <path d="M44 44L52 52" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.3"/>
+          </svg>
+          <p class="empty-message">No results found</p>
+          <p class="empty-hint">Try searching for something else</p>
         </div>
 
         <div v-if="!isLoading && !searchQuery" class="welcome-state">
-          <div class="welcome-icon">🔍</div>
-          <h2 class="welcome-title">Start searching</h2>
-          <p class="welcome-text">Type in the search bar above to find results</p>
+          <svg class="welcome-icon" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="25" stroke="currentColor" stroke-width="2" stroke-opacity="0.2"/>
+            <path d="M55 55L65 65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.2"/>
+          </svg>
+          <h2 class="welcome-title">Search</h2>
+          <p class="welcome-text">Type to search</p>
         </div>
       </div>
     </main>
@@ -70,9 +85,8 @@ const expandedId = ref(null)
 const currentPage = ref(1)
 const itemsPerPage = 20
 const isDarkMode = ref(false)
-const useInfiniteScroll = ref(true) // Toggle between infinite scroll and load more button
+const useInfiniteScroll = ref(true)
 
-// Check for saved theme preference
 onMounted(() => {
   const savedTheme = localStorage.getItem('theme')
   if (savedTheme === 'dark') {
@@ -80,7 +94,6 @@ onMounted(() => {
     document.documentElement.setAttribute('data-theme', 'dark')
   }
   
-  // Set up infinite scroll
   if (useInfiniteScroll.value) {
     setupInfiniteScroll()
   }
@@ -95,7 +108,6 @@ onUnmounted(() => {
 const scrollObserver = ref(null)
 const loadMoreTrigger = ref(null)
 
-// Pagination logic
 const paginatedResults = computed(() => {
   return searchResults.value.slice(0, currentPage.value * itemsPerPage)
 })
@@ -111,7 +123,6 @@ const loadMoreResults = () => {
 }
 
 const setupInfiniteScroll = () => {
-  // Use Intersection Observer for infinite scroll
   scrollObserver.value = new IntersectionObserver(
     (entries) => {
       if (entries[0].isIntersecting && hasMoreResults.value && !isLoading.value) {
@@ -119,11 +130,10 @@ const setupInfiniteScroll = () => {
       }
     },
     {
-      rootMargin: '100px' // Start loading 100px before reaching the bottom
+      rootMargin: '100px'
     }
   )
   
-  // Observe the load more trigger element
   watch(() => loadMoreTrigger.value, (element) => {
     if (element && useInfiniteScroll.value) {
       scrollObserver.value?.observe(element)
@@ -142,7 +152,6 @@ const toggleDarkMode = () => {
   }
 }
 
-// Debounced search function
 const debouncedSearch = debounce(async (query) => {
   if (!query.trim()) {
     searchResults.value = []
@@ -164,7 +173,6 @@ const debouncedSearch = debounce(async (query) => {
   }
 }, 300)
 
-// Watch for search query changes
 watch(searchQuery, (newQuery) => {
   debouncedSearch(newQuery)
 })
@@ -233,7 +241,9 @@ const handleExpand = (id) => {
 }
 
 .theme-icon {
-  font-size: 1.25rem;
+  width: 20px;
+  height: 20px;
+  color: var(--text-primary);
 }
 
 .app-main {
@@ -265,9 +275,18 @@ const handleExpand = (id) => {
   font-size: 0.95rem;
 }
 
-.welcome-icon {
-  font-size: 4rem;
-  margin-bottom: 1rem;
+.welcome-icon,
+.empty-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  color: var(--text-secondary);
+  opacity: 0.4;
+}
+
+.empty-icon {
+  width: 64px;
+  height: 64px;
 }
 
 .welcome-title {
@@ -299,7 +318,13 @@ const handleExpand = (id) => {
   }
 
   .welcome-icon {
-    font-size: 3rem;
+    width: 60px;
+    height: 60px;
+  }
+  
+  .empty-icon {
+    width: 48px;
+    height: 48px;
   }
 }
 

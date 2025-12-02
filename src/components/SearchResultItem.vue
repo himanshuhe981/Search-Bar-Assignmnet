@@ -40,7 +40,9 @@
       </transition>
     </div>
     <div class="expand-indicator">
-      <span class="indicator-icon">{{ isExpanded ? '▲' : '▼' }}</span>
+      <svg class="indicator-icon" :class="{ 'is-expanded': isExpanded }" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
     </div>
   </div>
 </template>
@@ -182,14 +184,16 @@ const toggleExpand = () => {
   transition: transform var(--transition-base);
 }
 
-.result-item.expanded .expand-indicator {
-  transform: rotate(180deg);
-}
 
 .indicator-icon {
-  font-size: 0.75rem;
+  width: 16px;
+  height: 16px;
   color: var(--text-secondary);
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), transform var(--transition-base);
+}
+
+.indicator-icon.is-expanded {
+  transform: rotate(180deg);
 }
 
 .result-item:hover .indicator-icon {
