@@ -1,5 +1,5 @@
 {
-  "name": "vue-search-app",
+  "name": "find-box",
   "version": "1.0.0",
   "description": "Search tool built with Vue.js",
   "type": "module",

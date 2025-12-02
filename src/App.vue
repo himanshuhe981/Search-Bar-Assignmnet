@@ -2,20 +2,18 @@
   <div class="app-container">
     <header class="app-header">
       <div class="header-content">
-        <h1 class="app-title">Search</h1>
+        <h1 class="app-title">find box</h1>
         <button
           @click="toggleDarkMode"
           class="theme-toggle"
           :aria-label="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
           type="button"
         >
-          <svg v-if="!isDarkMode" class="theme-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M17.293 13.293C16.3785 14.2075 15.2208 14.7759 14 15C14.005 14.837 14.005 13.673 14 12.51C15.205 11.305 15.205 9.695 14 8.49C14.005 7.327 14.005 6.163 14 5C15.2208 5.22412 16.3785 5.79253 17.293 6.707C18.2075 7.62147 18.7759 8.77918 19 10C18.7759 11.2208 18.2075 12.3785 17.293 13.293Z" fill="currentColor"/>
-            <path d="M7 9C7 10.6569 8.34315 12 10 12C11.6569 12 13 10.6569 13 9C13 7.34315 11.6569 6 10 6C8.34315 6 7 7.34315 7 9Z" fill="currentColor"/>
-            <path d="M10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2ZM10 16C6.68629 16 4 13.3137 4 10C4 6.68629 6.68629 4 10 4C13.3137 4 16 6.68629 16 10C16 13.3137 13.3137 16 10 16Z" fill="currentColor"/>
+          <svg v-if="!isDarkMode" class="theme-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 1V3M9 15V17M17 9H15M3 9H1M14.657 14.657L13.243 13.243M4.757 4.757L3.343 3.343M14.657 3.343L13.243 4.757M4.757 13.243L3.343 14.657M12.6 9C12.6 11.1882 10.7882 13 8.6 13C6.41177 13 4.6 11.1882 4.6 9C4.6 6.81177 6.41177 5 8.6 5C10.7882 5 12.6 6.81177 12.6 9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
-          <svg v-else class="theme-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10 3V1M10 19V17M17 10H19M1 10H3M15.657 15.657L16.828 16.828M3.172 3.172L4.343 4.343M15.657 4.343L16.828 3.172M3.172 16.828L4.343 15.657M14 10C14 12.2091 12.2091 14 10 14C7.79086 14 6 12.2091 6 10C6 7.79086 7.79086 6 10 6C12.2091 6 14 7.79086 14 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <svg v-else class="theme-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 13C11.2091 13 13 11.2091 13 9C13 6.79086 11.2091 5 9 5C6.79086 5 5 6.79086 5 9C5 11.2091 6.79086 13 9 13Z" fill="currentColor"/>
           </svg>
         </button>
       </div>
@@ -62,7 +60,7 @@
             <circle cx="40" cy="40" r="25" stroke="currentColor" stroke-width="2" stroke-opacity="0.2"/>
             <path d="M55 55L65 65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.2"/>
           </svg>
-          <h2 class="welcome-title">Search</h2>
+          <h2 class="welcome-title">find box</h2>
           <p class="welcome-text">Type to search</p>
         </div>
       </div>
@@ -83,7 +81,7 @@ const searchResults = ref([])
 const isLoading = ref(false)
 const expandedId = ref(null)
 const currentPage = ref(1)
-const itemsPerPage = 20
+const itemsPerPage = 10
 const isDarkMode = ref(false)
 const useInfiniteScroll = ref(true)
 
