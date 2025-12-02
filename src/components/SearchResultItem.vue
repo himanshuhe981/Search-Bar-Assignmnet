@@ -70,30 +70,29 @@ const toggleExpand = () => {
 .result-item {
   background-color: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
-  margin-bottom: 1rem;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 12px;
   cursor: pointer;
-  transition: all var(--transition-base);
+  transition: all var(--transition-fast);
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
 }
 
 .result-item:hover {
-  border-color: var(--primary-color);
+  border-color: var(--text-primary);
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 
 .result-item:focus {
-  outline: 2px solid var(--primary-color);
+  outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
 
 .result-item.expanded {
-  border-color: var(--primary-color);
-  box-shadow: var(--shadow-lg);
+  border-color: var(--text-primary);
+  box-shadow: var(--shadow-md);
 }
 
 .result-content {
@@ -101,18 +100,20 @@ const toggleExpand = () => {
 }
 
 .result-title {
-  font-size: 1.125rem;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 0.5rem;
-  line-height: 1.4;
+  margin-bottom: 8px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
 }
 
 .result-snippet {
-  font-size: 0.95rem;
+  font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.6;
   margin-bottom: 0;
+  font-weight: 400;
 }
 
 .result-details {
@@ -197,7 +198,7 @@ const toggleExpand = () => {
 }
 
 .result-item:hover .indicator-icon {
-  color: var(--primary-color);
+  color: var(--text-primary);
 }
 
 /* Expand animation */

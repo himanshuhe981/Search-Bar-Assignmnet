@@ -86,21 +86,27 @@ const clearSearch = () => {
   display: flex;
   align-items: center;
   background-color: var(--bg-color);
-  border: 2px solid var(--border-color);
-  border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 16px;
   transition: all var(--transition-fast);
   box-shadow: var(--shadow-sm);
 }
 
+.search-bar-wrapper:hover {
+  border-color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+}
+
 .search-bar-wrapper:focus-within,
 .search-bar-wrapper.has-focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  border-color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+  outline: none;
 }
 
 .search-bar-wrapper.is-loading {
-  border-color: var(--primary-color);
+  border-color: var(--text-primary);
 }
 
 .search-icon {
@@ -137,9 +143,15 @@ const clearSearch = () => {
   border: none;
   outline: none;
   background: transparent;
-  font-size: 1rem;
+  font-size: 16px;
   color: var(--text-primary);
   padding: 0;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.search-input:focus {
+  outline: none;
 }
 
 .search-input::placeholder {

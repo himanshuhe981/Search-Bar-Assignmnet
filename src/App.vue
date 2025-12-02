@@ -214,30 +214,33 @@ const handleExpand = (id) => {
 }
 
 .app-title {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 600;
   color: var(--text-primary);
-  background: linear-gradient(135deg, var(--primary-color), #8b5cf6);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: -0.02em;
 }
 
 .theme-toggle {
-  background: var(--bg-secondary);
+  background: transparent;
   border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
-  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  padding: 8px;
   cursor: pointer;
   transition: all var(--transition-fast);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
 }
 
 .theme-toggle:hover {
-  background: var(--border-color);
-  transform: translateY(-1px);
+  background: var(--bg-secondary);
+  border-color: var(--text-primary);
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
 }
 
 .theme-icon {
